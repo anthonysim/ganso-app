@@ -61,7 +61,7 @@ export function UpcomingRows({
                 CARD_ROW,
               )}
             >
-              <td className="@max-[62rem]/main:w-6" />
+              <td className="@max-[40rem]/main:w-6" />
               {!singleAccount ? (
                 <td className={cn('px-2 py-1.5', CELL.accountName)}>
                   {s.accountName}
@@ -88,11 +88,11 @@ export function UpcomingRows({
                   <Money value={inflow} currency={budget.currency} />
                 ) : null}
               </td>
-              <td className="px-2 py-1.5 text-center text-xs @max-[62rem]/main:hidden">
+              <td className="px-2 py-1.5 text-center text-xs @max-[40rem]/main:hidden">
                 Sched.
               </td>
               {singleAccount ? (
-                <td className="@max-[62rem]/main:hidden" />
+                <td className="@max-[40rem]/main:hidden" />
               ) : null}
               <td className={cn('px-2 py-1.5', CELL.actions)}>
                 <div className="flex justify-end">

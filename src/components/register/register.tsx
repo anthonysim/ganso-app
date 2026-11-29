@@ -410,8 +410,8 @@ export function Register({
                     className={cn(
                       'px-2 py-2 font-medium',
                       h.column.id === 'select'
-                        ? '@max-[62rem]/main:block @max-[62rem]/main:px-3'
-                        : '@max-[62rem]/main:hidden',
+                        ? '@max-[40rem]/main:block @max-[40rem]/main:px-3'
+                        : '@max-[40rem]/main:hidden',
                     )}
                   >
                     {flexRender(h.column.columnDef.header, h.getContext())}
@@ -485,18 +485,18 @@ export function Register({
                       CARD_ROW,
                     )}
                   >
-                    <td className="@max-[62rem]/main:hidden" />
+                    <td className="@max-[40rem]/main:hidden" />
                     {!singleAccount ? (
-                      <td className="@max-[62rem]/main:hidden" />
+                      <td className="@max-[40rem]/main:hidden" />
                     ) : null}
-                    <td className="@max-[62rem]/main:hidden" />
-                    <td className="px-2 py-1 pl-6 text-xs @max-[62rem]/main:col-start-1">
+                    <td className="@max-[40rem]/main:hidden" />
+                    <td className="px-2 py-1 pl-6 text-xs @max-[40rem]/main:col-start-1">
                       Split
                     </td>
-                    <td className="px-2 py-1 @max-[62rem]/main:col-start-2">
+                    <td className="px-2 py-1 @max-[40rem]/main:col-start-2">
                       {sp.categoryName ?? 'Uncategorized'}
                     </td>
-                    <td className="px-2 py-1 @max-[62rem]/main:col-start-2 @max-[62rem]/main:row-start-2 @max-[62rem]/main:py-0 @max-[62rem]/main:text-xs">
+                    <td className="px-2 py-1 @max-[40rem]/main:col-start-2 @max-[40rem]/main:row-start-2 @max-[40rem]/main:py-0 @max-[40rem]/main:text-xs">
                       {sp.memo ?? ''}
                     </td>
                     <td className={cn('px-2 py-1 text-right', CELL.outflow)}>
@@ -509,11 +509,11 @@ export function Register({
                         <Money value={sp.amount} currency={budget.currency} />
                       ) : null}
                     </td>
-                    <td className="@max-[62rem]/main:w-8" />
+                    <td className="@max-[40rem]/main:w-8" />
                     {singleAccount ? (
-                      <td className="@max-[62rem]/main:hidden" />
+                      <td className="@max-[40rem]/main:hidden" />
                     ) : null}
-                    <td className="@max-[62rem]/main:hidden" />
+                    <td className="@max-[40rem]/main:hidden" />
                   </tr>
                 ))}
               </Fragment>
