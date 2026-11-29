@@ -1,6 +1,7 @@
 /**
  * Below this content width the register table is shown as a list of cards: each <tr> becomes a
- * grid and its cells are placed by column. The markup stays one table, so selection, keyboard
+ * grid and its cells are placed by column. The register caps its own width under this breakpoint
+ * (see register.tsx), so in practice it is always cards. The markup stays one table, so selection, keyboard
  * navigation and the columns are shared by both layouts.
  */
 export const TABLE = '@max-[62rem]/main:block'

@@ -251,8 +251,13 @@ export function Register({
     }
   }
 
+  // The section is its own @container/main, capped below the card breakpoint, so the register is
+  // always shown as cards and never stretches across wide screens.
   return (
-    <section aria-label="Transactions" className="flex flex-col gap-3">
+    <section
+      aria-label="Transactions"
+      className="@container/main flex w-full max-w-3xl flex-col gap-3"
+    >
       <div className="flex flex-wrap items-center gap-2">
         <SearchInput
           aria-label="Search transactions"
