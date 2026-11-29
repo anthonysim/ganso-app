@@ -55,7 +55,7 @@ export function buildColumns({
             checked={table.getIsAllRowsSelected()}
             onChange={table.getToggleAllRowsSelectedHandler()}
           />
-          <span aria-hidden className="hidden @max-[62rem]/main:inline">
+          <span aria-hidden className="hidden @max-[40rem]/main:inline">
             Select all
           </span>
         </label>
@@ -158,7 +158,7 @@ export function buildColumns({
         if (r.cleared === 'reconciled') {
           return (
             <div
-              className="text-muted-foreground flex justify-center @max-[62rem]/main:justify-end"
+              className="text-muted-foreground flex justify-center @max-[40rem]/main:justify-end"
               title="Reconciled"
             >
               <LockIcon className="size-4" />
@@ -166,7 +166,7 @@ export function buildColumns({
           )
         }
         return (
-          <div className="flex justify-center @max-[62rem]/main:justify-end">
+          <div className="flex justify-center @max-[40rem]/main:justify-end">
             <button
               type="button"
               disabled={!m.canEdit}
@@ -218,7 +218,7 @@ export function buildColumns({
                   variant="ghost"
                   size="icon-sm"
                   aria-label="Flag transaction"
-                  className="@max-[62rem]/main:hidden"
+                  className="@max-[40rem]/main:hidden"
                 >
                   <FlagIcon />
                 </Button>
@@ -254,7 +254,7 @@ export function buildColumns({
                 onClick={() => m.onApprove(row.original)}
               >
                 <CheckCheckIcon />{' '}
-                <span className="@max-[62rem]/main:hidden">Approve</span>
+                <span className="@max-[40rem]/main:hidden">Approve</span>
               </Button>
             ) : null}
             <Button
