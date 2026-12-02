@@ -46,6 +46,7 @@ import {
 import { AUTO_ASSIGN_LABELS, autoAssignChanges } from '#/lib/auto-assign'
 import { applyCategoryOrder } from '#/lib/category-order'
 import type { AutoAssignAction } from '#/lib/auto-assign'
+import { cn } from '#/lib/utils'
 import { MonthNote } from '#/components/budget/month-note'
 import { MoveMoneyDialog } from '#/components/budget/move-money-dialog'
 import { RtaBanner } from '#/components/budget/rta-banner'
@@ -382,7 +383,7 @@ export function BudgetGrid({
           collisionDetection={collisionDetection}
           onDragEnd={onDragEnd}
         >
-          <table className="w-full text-sm [&_tbody_*]:scroll-mt-[calc(var(--budget-header-h,0px)+var(--budget-thead-h,0px))]">
+          <table className="w-full table-fixed text-sm [&_tbody_*]:scroll-mt-[calc(var(--budget-header-h,0px)+var(--budget-thead-h,0px))]">
             <thead
               ref={theadRef}
               // Sticks flush under the toolbar (no gap for rows to show through)
@@ -395,16 +396,21 @@ export function BudgetGrid({
                   <TableCorner corner="top-left" />
                   Category
                 </th>
-                <th className="px-3 py-2 text-right font-medium whitespace-nowrap @max-md/main:px-1.5">
+                <th className="w-34 px-3 py-2 text-right font-medium whitespace-nowrap @max-3xl/main:w-32 @max-md/main:w-24 @max-md/main:px-1.5">
                   Assigned
                 </th>
-                <th className="px-3 py-2 text-right font-medium whitespace-nowrap @max-3xl/main:hidden">
+                <th className="w-30 px-3 py-2 text-right font-medium whitespace-nowrap @max-3xl/main:hidden">
                   Activity
                 </th>
-                <th className="px-3 py-2 text-right font-medium whitespace-nowrap @max-md/main:px-2">
+                <th className="w-32 px-3 py-2 text-right font-medium whitespace-nowrap @max-3xl/main:w-28 @max-md/main:w-24 @max-md/main:px-2">
                   Available
                 </th>
-                <th className="relative w-10 px-2 py-1 text-right @max-md/main:w-8 @max-md/main:px-0.5">
+                <th
+                  className={cn(
+                    'relative px-2 py-1 text-right @max-md/main:w-9 @max-md/main:px-0.5',
+                    canEdit ? 'w-38 @max-3xl/main:w-12' : 'w-12',
+                  )}
+                >
                   <TableCorner corner="top-right" />
                   <Button
                     variant="ghost"
