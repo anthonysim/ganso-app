@@ -13,7 +13,10 @@ import {
   updateTransactionSchema,
 } from '#/lib/transactions'
 import { requireBudgetRole } from '#/server/budget-access'
-import { queryCategoryMonthSummary } from '#/server/budget-month-query'
+import {
+  queryCategoryMonthSummaries,
+  queryCategoryMonthSummary,
+} from '#/server/budget-month-query'
 import { queryScheduled } from '#/server/scheduled-query'
 import {
   checkedSplits,
@@ -81,7 +84,8 @@ export const updateTransaction = createServerFn({ method: 'POST' })
   .validator(updateTransactionSchema)
   .handler(async ({ data }) => {
     await requireBudgetRole(data.budgetId, 'editor')
-    await db().transaction(async (tx) => {
+    // the transaction's category before and after, when it moved between two categories
+    const moved = await db().transaction(async (tx) => {
       const account = await getAccount(tx, data.budgetId, data.accountId)
       const existing = await getExisting(tx, data.budgetId, data.transactionId)
       if (existing.cleared === 'reconciled' && !data.confirmReconciled) {
@@ -162,7 +166,7 @@ export const updateTransaction = createServerFn({ method: 'POST' })
             .set({ transferTransactionId: b.id })
             .where(eq(transactions.id, existing.id))
         }
-        return
+        return null
       }
 
       // not a transfer (any more): drop the other side, if there was one
@@ -188,7 +192,29 @@ export const updateTransaction = createServerFn({ method: 'POST' })
         .where(eq(transactions.id, existing.id))
       await replaceSplits(tx, data.budgetId, existing.id, lines)
       await rememberPayeeCategory(tx, data.budgetId, payeeId, categoryId)
+      const wasPlain = !existing.transferTransactionId
+      return wasPlain &&
+        existing.categoryId &&
+        categoryId &&
+        existing.categoryId !== categoryId
+        ? {
+            from: { categoryId: existing.categoryId, date: existing.date },
+            to: { categoryId, date: data.date },
+          }
+        : null
     })
+    if (!moved) return { categoryChange: null }
+    // where both categories stand now, for the "Category changed" toast
+    const [from, to] = await queryCategoryMonthSummaries(data.budgetId, [
+      moved.from,
+      moved.to,
+    ])
+    return {
+      categoryChange: {
+        from: { categoryId: moved.from.categoryId, summary: from ?? null },
+        to: { categoryId: moved.to.categoryId, summary: to ?? null },
+      },
+    }
   })
 
 /** Deleting either side of a transfer deletes both. Reconciled transactions are locked. */

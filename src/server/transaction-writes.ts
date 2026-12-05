@@ -69,13 +69,14 @@ export async function getExisting(
   tx: Reader,
   budgetId: string,
   id: string,
-): Promise<Existing & { categoryId: string | null }> {
+): Promise<Existing & { categoryId: string | null; date: string }> {
   const [row] = await tx
     .select({
       id: transactions.id,
       cleared: transactions.cleared,
       transferTransactionId: transactions.transferTransactionId,
       categoryId: transactions.categoryId,
+      date: transactions.date,
     })
     .from(transactions)
     .where(and(eq(transactions.id, id), eq(transactions.budgetId, budgetId)))

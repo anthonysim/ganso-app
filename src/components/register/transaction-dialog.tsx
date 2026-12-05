@@ -265,33 +265,59 @@ function TransactionForm({
       cleared: cleared ? ('cleared' as const) : ('uncleared' as const),
       splits,
     }
+    const categoryName = (id: string) =>
+      categoryGroups.flatMap((g) => g.categories).find((c) => c.id === id)
+        ?.name ?? 'Category'
+    const describe = (id: string, summary: CategorySummary) =>
+      `${categoryName(id)}: Assigned ${formatMilliunits(summary.assigned, currency)} · Activity ${formatMilliunits(summary.activity, currency)} · Available ${formatMilliunits(summary.available, currency)}`
     startTransition(async () => {
       try {
-        let summary: CategorySummary | null = null
         if (transaction) {
-          await updateTransaction({
+          const { categoryChange } = await updateTransaction({
             data: {
               ...payload,
               transactionId: transaction.id,
               confirmReconciled,
             },
           })
+          await router.invalidate()
+          const changed = categoryChange
+            ? [categoryChange.from, categoryChange.to].flatMap((c) =>
+                c.summary ? [{ ...c, summary: c.summary }] : [],
+              )
+            : []
+          if (categoryChange && changed.length > 0) {
+            const show = changed.some((l) => l.summary.available < 0)
+              ? toast.warning
+              : toast.success
+            show(
+              `Category changed: ${categoryName(categoryChange.from.categoryId)} → ${categoryName(categoryChange.to.categoryId)}`,
+              {
+                description: (
+                  <div className="grid gap-1">
+                    {changed.map((l) => (
+                      <p key={l.categoryId}>
+                        {describe(l.categoryId, l.summary)}
+                      </p>
+                    ))}
+                  </div>
+                ),
+              },
+            )
+          } else {
+            toast.success('Transaction saved')
+          }
         } else {
-          summary = (await createTransaction({ data: payload })).summary
-        }
-        await router.invalidate()
-        if (transaction) {
-          toast.success('Transaction saved')
-        } else if (summary && payload.categoryId) {
-          const name = categoryGroups
-            .flatMap((g) => g.categories)
-            .find((c) => c.id === payload.categoryId)?.name
-          const show = summary.available < 0 ? toast.warning : toast.success
-          show('Transaction added', {
-            description: `${name ?? 'Category'}: Assigned ${formatMilliunits(summary.assigned, currency)} · Activity ${formatMilliunits(summary.activity, currency)} · Available ${formatMilliunits(summary.available, currency)}`,
-          })
-        } else {
-          toast.success('Transaction added')
+          const { summary } = await createTransaction({ data: payload })
+          await router.invalidate()
+          if (summary && payload.categoryId) {
+            const show = summary.available < 0 ? toast.warning : toast.success
+            show('Transaction added', {
+              description: describe(payload.categoryId, summary),
+            })
+          } else {
+            toast.success('Transaction added')
+          }
         }
         onDone()
       } catch {
