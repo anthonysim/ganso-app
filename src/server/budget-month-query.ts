@@ -140,6 +140,12 @@ export async function queryBudgetMathInput(
   }
 }
 
+export interface CategoryMonthSummary {
+  assigned: number
+  activity: number
+  available: number
+}
+
 /**
  * Assigned, activity and available for one category in the month containing `date`
  * ("YYYY-MM-DD"). Null for categories outside the budget math (e.g. the Inflow category).
@@ -148,13 +154,32 @@ export async function queryCategoryMonthSummary(
   budgetId: string,
   categoryId: string,
   date: string,
-): Promise<{ assigned: number; activity: number; available: number } | null> {
-  const month = `${date.slice(0, 7)}-01`
-  const result = computeBudgetMonth(await queryBudgetMathInput(budgetId), month)
-  const m = result.categories.get(categoryId)
-  return m
-    ? { assigned: m.assigned, activity: m.activity, available: m.available }
-    : null
+): Promise<CategoryMonthSummary | null> {
+  const [summary] = await queryCategoryMonthSummaries(budgetId, [
+    { categoryId, date },
+  ])
+  return summary ?? null
+}
+
+/** Like queryCategoryMonthSummary for several categories, loading the budget math once. */
+export async function queryCategoryMonthSummaries(
+  budgetId: string,
+  wanted: Array<{ categoryId: string; date: string }>,
+): Promise<Array<CategoryMonthSummary | null>> {
+  const input = await queryBudgetMathInput(budgetId)
+  const byMonth = new Map<string, ReturnType<typeof computeBudgetMonth>>()
+  return wanted.map(({ categoryId, date }) => {
+    const month = `${date.slice(0, 7)}-01`
+    let result = byMonth.get(month)
+    if (!result) {
+      result = computeBudgetMonth(input, month)
+      byMonth.set(month, result)
+    }
+    const m = result.categories.get(categoryId)
+    return m
+      ? { assigned: m.assigned, activity: m.activity, available: m.available }
+      : null
+  })
 }
 
 /** Budget screen data for one month: Ready to Assign plus groups with per-category numbers. */
