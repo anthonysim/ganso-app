@@ -34,6 +34,7 @@ import { GroupHeaderRow } from '#/components/budget/budget-group-row'
 import { useHotkey } from '#/hooks/use-hotkey'
 import { Money } from '#/components/accounts/money'
 import { Button } from '#/components/ui/button'
+import { TableCorner } from '#/components/ui/table-corner'
 import { useAssignmentHistory } from '#/components/budget/history'
 import { MonthNav } from '#/components/budget/month-nav'
 import { TargetDialog } from '#/components/budget/target-dialog'
@@ -595,45 +596,5 @@ export function BudgetGrid({
         />
       ) : null}
     </div>
-  )
-}
-
-const CORNER_CLASSES = {
-  'top-left': [
-    '-top-px -left-px',
-    'top-0 left-0 rounded-tl-lg border-t border-l',
-  ],
-  'top-right': [
-    '-top-px -right-px',
-    'top-0 right-0 rounded-tr-lg border-t border-r',
-  ],
-  'bottom-left': [
-    '-bottom-px -left-px',
-    'bottom-0 left-0 rounded-bl-lg border-b border-l',
-  ],
-  'bottom-right': [
-    '-right-px -bottom-px',
-    'right-0 bottom-0 rounded-br-lg border-r border-b',
-  ],
-} as const
-
-/**
- * Draws one rounded corner of the table's border over the cell it sits in,
- * filling the area outside the curve with the page background. The table
- * wrapper doesn't clip, so these keep row backgrounds off the border arcs, and
- * the top pair redraws the corners on the column header while it is stuck.
- * They line up with the wrapper's own border, so they are invisible otherwise.
- */
-function TableCorner({ corner }: { corner: keyof typeof CORNER_CLASSES }) {
-  const [box, arc] = CORNER_CLASSES[corner]
-  return (
-    <span
-      aria-hidden
-      className={`pointer-events-none absolute size-3 overflow-hidden ${box}`}
-    >
-      <span
-        className={`absolute block size-6 shadow-[0_0_0_1rem_var(--background)] ${arc}`}
-      />
-    </span>
   )
 }

@@ -14,6 +14,7 @@ import {
 } from 'lucide-react'
 import { toast } from 'sonner'
 import { Button } from '#/components/ui/button'
+import { TableCorner } from '#/components/ui/table-corner'
 import { SearchInput } from '#/components/ui/search-input'
 import {
   Select,
@@ -409,25 +410,38 @@ export function Register({
         >
           <thead
             className={cn(
-              // Paint the opaque background on each <th> (not just <thead>) so
-              // rows never show through while stuck across browsers; the shadow
-              // keeps a bottom rule once the first row's border scrolls away.
-              'text-muted-foreground sticky top-0 z-10 text-left [&_th]:bg-[color-mix(in_oklab,var(--muted)_50%,var(--background))] [&_th]:shadow-[0_1px_0_var(--border)]',
+              // Sticks at 1px so its redrawn top border and TableCorner arcs
+              // sit flush against the top of the scroll container. Paint the
+              // opaque background on each <th> so rows never show through.
+              'text-muted-foreground sticky top-px z-10 text-left [&_th]:bg-[color-mix(in_oklab,var(--muted)_50%,var(--background))] [&_th]:shadow-[0_-1px_0_var(--border),0_1px_0_var(--border)]',
               TABLE,
             )}
           >
             {table.getHeaderGroups().map((hg) => (
               <tr key={hg.id} className={WIDE_ROW}>
-                {hg.headers.map((h) => (
+                {hg.headers.map((h, i) => (
                   <th
                     key={h.id}
                     className={cn(
-                      'px-2 py-2 font-medium first:rounded-tl-[calc(var(--radius)-1px)] last:rounded-tr-[calc(var(--radius)-1px)]',
+                      'px-2 py-2 font-medium',
+                      (i === 0 || i === hg.headers.length - 1) && 'relative',
                       h.column.id === 'select'
-                        ? '@max-[40rem]/main:block @max-[40rem]/main:rounded-t-[calc(var(--radius)-1px)] @max-[40rem]/main:px-3'
+                        ? '@max-[40rem]/main:block @max-[40rem]/main:px-3'
                         : '@max-[40rem]/main:hidden',
                     )}
                   >
+                    {i === 0 ? (
+                      <>
+                        <TableCorner corner="top-left" />
+                        <TableCorner
+                          corner="top-right"
+                          className="hidden @max-[40rem]/main:block"
+                        />
+                      </>
+                    ) : null}
+                    {i === hg.headers.length - 1 ? (
+                      <TableCorner corner="top-right" />
+                    ) : null}
                     {flexRender(h.column.columnDef.header, h.getContext())}
                   </th>
                 ))}
