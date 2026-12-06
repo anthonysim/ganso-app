@@ -411,10 +411,11 @@ export function Register({
           <thead
             className={cn(
               // Sticks at 1px so its redrawn top border and TableCorner arcs
-              // sit flush against the top of the scroll container. Paint the
-              // opaque background on each <th> and mask a few pixels above the
-              // top border so scrolling rows never bleed through at fractional zoom.
-              'text-muted-foreground sticky top-px z-10 text-left [&_th]:bg-[color-mix(in_oklab,var(--muted)_50%,var(--background))] [&_th]:shadow-[0_-1px_0_var(--border),0_1px_0_var(--border),0_-4px_0_var(--background)]',
+              // sit flush against the top of the scroll container. Each <th>
+              // gets an opaque background and a ::before cap above the header
+              // (real box, not box-shadow, which border-collapse clips) so
+              // scrolling rows never bleed through above the top border.
+              'text-muted-foreground sticky top-px z-10 text-left [&_th]:bg-[color-mix(in_oklab,var(--muted)_50%,var(--background))] [&_th]:shadow-[0_1px_0_var(--border)]',
               TABLE,
             )}
           >
@@ -424,8 +425,7 @@ export function Register({
                   <th
                     key={h.id}
                     className={cn(
-                      'px-2 py-2 font-medium',
-                      (i === 0 || i === hg.headers.length - 1) && 'relative',
+                      'relative px-2 py-2 font-medium before:pointer-events-none before:absolute before:-inset-x-px before:-top-2 before:h-2 before:border-b before:border-border before:bg-background',
                       h.column.id === 'select'
                         ? '@max-[40rem]/main:block @max-[40rem]/main:px-3'
                         : '@max-[40rem]/main:hidden',
