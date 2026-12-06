@@ -537,10 +537,10 @@ export function Register({
                     <td className="px-2 py-1 pl-6 text-xs @max-[40rem]/main:col-start-1">
                       Split
                     </td>
-                    <td className="px-2 py-1 @max-[40rem]/main:col-start-2">
+                    <td className="px-2 py-1 wrap-anywhere @max-[40rem]/main:col-start-2">
                       {sp.categoryName ?? 'Uncategorized'}
                     </td>
-                    <td className="px-2 py-1 @max-[40rem]/main:col-start-2 @max-[40rem]/main:row-start-2 @max-[40rem]/main:py-0 @max-[40rem]/main:text-xs">
+                    <td className="px-2 py-1 wrap-anywhere @max-[40rem]/main:col-start-2 @max-[40rem]/main:row-start-2 @max-[40rem]/main:py-0 @max-[40rem]/main:text-xs">
                       {sp.memo ?? ''}
                     </td>
                     <td className={cn('px-2 py-1 text-right', CELL.outflow)}>
