@@ -1,4 +1,11 @@
-import { Fragment, useMemo, useRef, useState, useTransition } from 'react'
+import {
+  Fragment,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+  useTransition,
+} from 'react'
 import { useRouter } from '@tanstack/react-router'
 import {
   flexRender,
@@ -96,6 +103,28 @@ export function Register({
   const [clearedFilter, setClearedFilter] = useState<ClearedFilter>('all')
   const [scheduledOpen, setScheduledOpen] = useState(false)
   const editor = useRef<TransactionEditorHandle>(null)
+
+  // A scrolling wrapper would trap the sticky column header, so the wrapper
+  // only scrolls sideways while the table is wider than it. Otherwise it just
+  // clips to its rounded border and the header sticks to the page scroller.
+  const tableWrapRef = useRef<HTMLDivElement>(null)
+  useLayoutEffect(() => {
+    const wrap = tableWrapRef.current
+    const table = wrap?.firstElementChild
+    if (!wrap || !table) return
+    const update = () => {
+      if (table.getBoundingClientRect().width <= wrap.clientWidth) {
+        wrap.dataset.fits = ''
+      } else {
+        delete wrap.dataset.fits
+      }
+    }
+    update()
+    const observer = new ResizeObserver(update)
+    observer.observe(wrap)
+    observer.observe(table)
+    return () => observer.disconnect()
+  }, [])
   const [rowSelection, setRowSelection] = useState<RowSelectionState>({})
   const [flagFilter, setFlagFilter] = useState<'all' | 'any' | Flag>('all')
   const [busy, startTransition] = useTransition()
@@ -397,10 +426,25 @@ export function Register({
         ))}
       </datalist>
 
-      <div className="overflow-x-auto rounded-lg border">
-        <table className={cn('w-full text-sm', TABLE)}>
+      <div
+        ref={tableWrapRef}
+        className="data-fits:overflow-x-clip overflow-x-auto rounded-lg border"
+      >
+        <table
+          className={cn(
+            // Keyboard-focused rows scroll clear of the sticky column header.
+            'w-full text-sm [&_tbody_tr]:scroll-mt-10',
+            TABLE,
+          )}
+        >
           <thead
-            className={cn('bg-muted/50 text-muted-foreground text-left', TABLE)}
+            className={cn(
+              // Opaque (muted at 50% over the page) so rows don't show through
+              // while stuck; the shadow keeps a rule under it once the first
+              // row's top border has scrolled away.
+              'text-muted-foreground sticky top-0 z-10 bg-[color-mix(in_oklab,var(--muted)_50%,var(--background))] text-left [&_th]:shadow-[0_1px_0_var(--border)]',
+              TABLE,
+            )}
           >
             {table.getHeaderGroups().map((hg) => (
               <tr key={hg.id} className={WIDE_ROW}>
