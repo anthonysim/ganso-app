@@ -15,12 +15,19 @@ export const WIDE_CELL = '@max-[40rem]/main:block'
 const DETAIL =
   '@max-[40rem]/main:text-muted-foreground @max-[40rem]/main:p-0 @max-[40rem]/main:text-xs'
 
+/**
+ * Free text (payee, category, memo, account) may break anywhere and, as a table, asks for at most
+ * 16rem, so a long unbroken string such as a bank import reference wraps instead of widening the
+ * table past its box or crowding the other columns. A too-wide table makes the register scroll
+ * sideways, which unpins its sticky column header.
+ */
+const TEXT = 'wrap-anywhere @min-[40rem]/main:max-w-64'
+
 /** Card position per column id. */
 export const CELL: Record<string, string | undefined> = {
   select:
     '@max-[40rem]/main:col-start-1 @max-[40rem]/main:row-start-1 @max-[40rem]/main:flex @max-[40rem]/main:p-1',
-  payeeName:
-    '@max-[40rem]/main:col-start-2 @max-[40rem]/main:row-start-1 @max-[40rem]/main:p-0 @max-[40rem]/main:wrap-anywhere',
+  payeeName: `@max-[40rem]/main:col-start-2 @max-[40rem]/main:row-start-1 @max-[40rem]/main:p-0 ${TEXT}`,
   outflow:
     '@max-[40rem]/main:col-start-3 @max-[40rem]/main:row-start-1 @max-[40rem]/main:p-0',
   inflow:
@@ -28,10 +35,10 @@ export const CELL: Record<string, string | undefined> = {
   cleared:
     '@max-[40rem]/main:col-start-4 @max-[40rem]/main:row-start-1 @max-[40rem]/main:p-1',
   date: `@max-[40rem]/main:col-start-2 @max-[40rem]/main:row-start-2 ${DETAIL}`,
-  categoryName: `@max-[40rem]/main:col-start-3 @max-[40rem]/main:row-start-2 @max-[40rem]/main:max-w-48 @max-[40rem]/main:truncate @max-[40rem]/main:text-right ${DETAIL}`,
+  categoryName: `${TEXT} @max-[40rem]/main:col-start-3 @max-[40rem]/main:row-start-2 @max-[40rem]/main:max-w-48 @max-[40rem]/main:truncate @max-[40rem]/main:text-right ${DETAIL}`,
   actions:
     '@max-[40rem]/main:col-start-4 @max-[40rem]/main:row-start-2 @max-[40rem]/main:p-0',
-  accountName: `@max-[40rem]/main:col-span-2 @max-[40rem]/main:col-start-2 @max-[40rem]/main:row-start-3 ${DETAIL}`,
-  memo: `@max-[40rem]/main:col-span-2 @max-[40rem]/main:col-start-2 @max-[40rem]/main:row-start-4 @max-[40rem]/main:wrap-anywhere ${DETAIL}`,
+  accountName: `${TEXT} @max-[40rem]/main:col-span-2 @max-[40rem]/main:col-start-2 @max-[40rem]/main:row-start-3 ${DETAIL}`,
+  memo: `@max-[40rem]/main:col-span-2 @max-[40rem]/main:col-start-2 @max-[40rem]/main:row-start-4 ${TEXT} ${DETAIL}`,
   balance: '@max-[40rem]/main:hidden',
 }
