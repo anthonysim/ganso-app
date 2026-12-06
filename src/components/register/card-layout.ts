@@ -18,8 +18,7 @@ const DETAIL =
 /**
  * Free text (payee, category, memo, account) may break anywhere and, as a table, asks for at most
  * 16rem, so a long unbroken string such as a bank import reference wraps instead of widening the
- * table past its box or crowding the other columns. A too-wide table makes the register scroll
- * sideways, which unpins its sticky column header.
+ * table past its box or crowding the other columns.
  */
 const TEXT = 'wrap-anywhere @min-[40rem]/main:max-w-64'
 
