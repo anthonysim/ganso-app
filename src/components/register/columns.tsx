@@ -75,7 +75,7 @@ export function buildColumns({
       ? [
           helper.accessor('accountName', {
             header: 'Account',
-            cell: (c) => <span className="truncate">{c.getValue()}</span>,
+            cell: (c) => c.getValue(),
           }),
         ]
       : []),

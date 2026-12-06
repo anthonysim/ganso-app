@@ -1,11 +1,4 @@
-import {
-  Fragment,
-  useLayoutEffect,
-  useMemo,
-  useRef,
-  useState,
-  useTransition,
-} from 'react'
+import { Fragment, useMemo, useRef, useState, useTransition } from 'react'
 import { useRouter } from '@tanstack/react-router'
 import {
   flexRender,
@@ -103,28 +96,6 @@ export function Register({
   const [clearedFilter, setClearedFilter] = useState<ClearedFilter>('all')
   const [scheduledOpen, setScheduledOpen] = useState(false)
   const editor = useRef<TransactionEditorHandle>(null)
-
-  // A scrolling wrapper would trap the sticky column header, so the wrapper
-  // only scrolls sideways while the table is wider than it. Otherwise it just
-  // clips to its rounded border and the header sticks to the page scroller.
-  const tableWrapRef = useRef<HTMLDivElement>(null)
-  useLayoutEffect(() => {
-    const wrap = tableWrapRef.current
-    const table = wrap?.firstElementChild
-    if (!wrap || !table) return
-    const update = () => {
-      if (table.getBoundingClientRect().width <= wrap.clientWidth) {
-        wrap.dataset.fits = ''
-      } else {
-        delete wrap.dataset.fits
-      }
-    }
-    update()
-    const observer = new ResizeObserver(update)
-    observer.observe(wrap)
-    observer.observe(table)
-    return () => observer.disconnect()
-  }, [])
   const [rowSelection, setRowSelection] = useState<RowSelectionState>({})
   const [flagFilter, setFlagFilter] = useState<'all' | 'any' | Flag>('all')
   const [busy, startTransition] = useTransition()
@@ -426,10 +397,9 @@ export function Register({
         ))}
       </datalist>
 
-      <div
-        ref={tableWrapRef}
-        className="data-fits:overflow-x-clip overflow-x-auto rounded-lg border"
-      >
+      {/* No overflow clipping/scrolling on the wrapper so the sticky column
+          header attaches directly to the page scroller (like BudgetGrid). */}
+      <div className="rounded-lg border">
         <table
           className={cn(
             // Keyboard-focused rows scroll clear of the sticky column header.
@@ -439,10 +409,10 @@ export function Register({
         >
           <thead
             className={cn(
-              // Opaque (muted at 50% over the page) so rows don't show through
-              // while stuck; the shadow keeps a rule under it once the first
-              // row's top border has scrolled away.
-              'text-muted-foreground sticky top-0 z-10 bg-[color-mix(in_oklab,var(--muted)_50%,var(--background))] text-left [&_th]:shadow-[0_1px_0_var(--border)]',
+              // Paint the opaque background on each <th> (not just <thead>) so
+              // rows never show through while stuck across browsers; the shadow
+              // keeps a bottom rule once the first row's border scrolls away.
+              'text-muted-foreground sticky top-0 z-10 text-left [&_th]:bg-[color-mix(in_oklab,var(--muted)_50%,var(--background))] [&_th]:shadow-[0_1px_0_var(--border)]',
               TABLE,
             )}
           >
@@ -452,9 +422,9 @@ export function Register({
                   <th
                     key={h.id}
                     className={cn(
-                      'px-2 py-2 font-medium',
+                      'px-2 py-2 font-medium first:rounded-tl-[calc(var(--radius)-1px)] last:rounded-tr-[calc(var(--radius)-1px)]',
                       h.column.id === 'select'
-                        ? '@max-[40rem]/main:block @max-[40rem]/main:px-3'
+                        ? '@max-[40rem]/main:block @max-[40rem]/main:rounded-t-[calc(var(--radius)-1px)] @max-[40rem]/main:px-3'
                         : '@max-[40rem]/main:hidden',
                     )}
                   >
