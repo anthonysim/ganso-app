@@ -96,6 +96,9 @@ export function Register({
   const [query, setQuery] = useState(initialQuery)
   const [clearedFilter, setClearedFilter] = useState<ClearedFilter>('all')
   const [scheduledOpen, setScheduledOpen] = useState(false)
+  const [expandedSplits, setExpandedSplits] = useState<Set<string>>(
+    () => new Set(),
+  )
   const editor = useRef<TransactionEditorHandle>(null)
   const [rowSelection, setRowSelection] = useState<RowSelectionState>({})
   const [flagFilter, setFlagFilter] = useState<'all' | 'any' | Flag>('all')
@@ -123,6 +126,18 @@ export function Register({
 
   function requestEdit(id: string) {
     editor.current?.open(id)
+  }
+
+  function toggleSplits(id: string) {
+    setExpandedSplits((prev) => {
+      const next = new Set(prev)
+      if (next.has(id)) {
+        next.delete(id)
+      } else {
+        next.add(id)
+      }
+      return next
+    })
   }
 
   // Newest first for display
@@ -178,6 +193,8 @@ export function Register({
     inflowCategoryId: data.inflowCategoryId,
     balances,
     splitCounts,
+    expandedSplits,
+    onToggleSplits: toggleSplits,
     onEdit: requestEdit,
     onFlag: (t, flag) =>
       mutate(
@@ -249,6 +266,16 @@ export function Register({
     } else if (e.key === ' ' && canEdit && row.cleared !== 'reconciled') {
       e.preventDefault()
       setRowSelection((s) => ({ ...s, [row.id]: !s[row.id] }))
+    } else if (e.key === 'ArrowRight' && splitCounts.has(row.id)) {
+      e.preventDefault()
+      setExpandedSplits((prev) => new Set(prev).add(row.id))
+    } else if (e.key === 'ArrowLeft' && expandedSplits.has(row.id)) {
+      e.preventDefault()
+      setExpandedSplits((prev) => {
+        const next = new Set(prev)
+        next.delete(row.id)
+        return next
+      })
     }
   }
 
@@ -505,46 +532,56 @@ export function Register({
                     </td>
                   ))}
                 </tr>
-                {(splitsByTxn.get(row.original.id) ?? []).map((sp) => (
-                  <tr
-                    key={sp.id}
-                    data-testid="split-display-line"
-                    className={cn(
-                      'bg-muted/20 text-muted-foreground',
-                      CARD_ROW,
-                    )}
-                  >
-                    <td className="@max-[40rem]/main:hidden" />
-                    {!singleAccount ? (
-                      <td className="@max-[40rem]/main:hidden" />
-                    ) : null}
-                    <td className="@max-[40rem]/main:hidden" />
-                    <td className="px-2 py-1 pl-6 text-xs @max-[40rem]/main:col-start-1">
-                      Split
-                    </td>
-                    <td className="px-2 py-1 wrap-anywhere @max-[40rem]/main:col-start-2">
-                      {sp.categoryName ?? 'Uncategorized'}
-                    </td>
-                    <td className="px-2 py-1 wrap-anywhere @max-[40rem]/main:col-start-2 @max-[40rem]/main:row-start-2 @max-[40rem]/main:py-0 @max-[40rem]/main:text-xs">
-                      {sp.memo ?? ''}
-                    </td>
-                    <td className={cn('px-2 py-1 text-right', CELL.outflow)}>
-                      {sp.amount < 0 ? (
-                        <Money value={sp.amount} currency={budget.currency} />
-                      ) : null}
-                    </td>
-                    <td className={cn('px-2 py-1 text-right', CELL.inflow)}>
-                      {sp.amount > 0 ? (
-                        <Money value={sp.amount} currency={budget.currency} />
-                      ) : null}
-                    </td>
-                    <td className="@max-[40rem]/main:w-8" />
-                    {singleAccount ? (
-                      <td className="@max-[40rem]/main:hidden" />
-                    ) : null}
-                    <td className="@max-[40rem]/main:hidden" />
-                  </tr>
-                ))}
+                {expandedSplits.has(row.original.id)
+                  ? (splitsByTxn.get(row.original.id) ?? []).map((sp) => (
+                      <tr
+                        key={sp.id}
+                        data-testid="split-display-line"
+                        className={cn(
+                          'bg-muted/20 text-muted-foreground',
+                          CARD_ROW,
+                        )}
+                      >
+                        <td className="@max-[40rem]/main:hidden" />
+                        {!singleAccount ? (
+                          <td className="@max-[40rem]/main:hidden" />
+                        ) : null}
+                        <td className="@max-[40rem]/main:hidden" />
+                        <td className="px-2 py-1 pl-6 text-xs @max-[40rem]/main:col-start-1">
+                          Split
+                        </td>
+                        <td className="px-2 py-1 wrap-anywhere @max-[40rem]/main:col-start-2">
+                          {sp.categoryName ?? 'Uncategorized'}
+                        </td>
+                        <td className="px-2 py-1 wrap-anywhere @max-[40rem]/main:col-start-2 @max-[40rem]/main:row-start-2 @max-[40rem]/main:py-0 @max-[40rem]/main:text-xs">
+                          {sp.memo ?? ''}
+                        </td>
+                        <td
+                          className={cn('px-2 py-1 text-right', CELL.outflow)}
+                        >
+                          {sp.amount < 0 ? (
+                            <Money
+                              value={sp.amount}
+                              currency={budget.currency}
+                            />
+                          ) : null}
+                        </td>
+                        <td className={cn('px-2 py-1 text-right', CELL.inflow)}>
+                          {sp.amount > 0 ? (
+                            <Money
+                              value={sp.amount}
+                              currency={budget.currency}
+                            />
+                          ) : null}
+                        </td>
+                        <td className="@max-[40rem]/main:w-8" />
+                        {singleAccount ? (
+                          <td className="@max-[40rem]/main:hidden" />
+                        ) : null}
+                        <td className="@max-[40rem]/main:hidden" />
+                      </tr>
+                    ))
+                  : null}
               </Fragment>
             ))}
             {rows.length === 0 ? (

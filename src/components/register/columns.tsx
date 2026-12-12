@@ -1,5 +1,12 @@
 import { createColumnHelper } from '@tanstack/react-table'
-import { CheckCheckIcon, FlagIcon, LockIcon, PencilIcon } from 'lucide-react'
+import {
+  CheckCheckIcon,
+  ChevronDownIcon,
+  ChevronRightIcon,
+  FlagIcon,
+  LockIcon,
+  PencilIcon,
+} from 'lucide-react'
 import { Money } from '#/components/accounts/money'
 import { FlagDot } from '#/components/register/flag-dot'
 import { Button } from '#/components/ui/button'
@@ -24,6 +31,9 @@ export interface RegisterMeta {
   balances: Map<string, number>
   /** Number of split lines per transaction id. */
   splitCounts: Map<string, number>
+  /** Transaction ids whose split lines are currently expanded. */
+  expandedSplits: ReadonlySet<string>
+  onToggleSplits: (id: string) => void
   onEdit: (id: string) => void
   onApprove: (row: TransactionRow) => void
   onFlag: (row: TransactionRow, flag: Flag | null) => void
@@ -100,12 +110,27 @@ export function buildColumns({
       header: 'Category',
       cell: (c) => {
         const row = c.row.original
-        const splitCount = meta(c.table).splitCounts.get(row.id)
-        if (splitCount) return `Split (${splitCount})`
-        if (
-          row.categoryId &&
-          row.categoryId === meta(c.table).inflowCategoryId
-        ) {
+        const m = meta(c.table)
+        const splitCount = m.splitCounts.get(row.id)
+        if (splitCount) {
+          const expanded = m.expandedSplits.has(row.id)
+          return (
+            <button
+              type="button"
+              aria-expanded={expanded}
+              onClick={() => m.onToggleSplits(row.id)}
+              className="hover:bg-muted/80 focus-visible:ring-ring -mx-1 inline-flex cursor-pointer items-center gap-1 rounded px-1 py-0.5 text-left outline-none focus-visible:ring-2 pointer-coarse:py-1"
+            >
+              {expanded ? (
+                <ChevronDownIcon className="text-muted-foreground size-3.5 shrink-0" />
+              ) : (
+                <ChevronRightIcon className="text-muted-foreground size-3.5 shrink-0" />
+              )}
+              <span>Split ({splitCount})</span>
+            </button>
+          )
+        }
+        if (row.categoryId && row.categoryId === m.inflowCategoryId) {
           return 'Inflow: Ready to Assign'
         }
         return (
