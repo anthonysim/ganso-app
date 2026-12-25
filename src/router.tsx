@@ -15,6 +15,17 @@ export function getRouter() {
     defaultPendingComponent: PendingView,
   })
 
+  // Pages scroll inside SidebarInset, which stays mounted across routes, so the
+  // router carries its offset over to the next page. Start each page at the top.
+  // Search-only changes (budget month, report filters) keep their position.
+  // Subscribed after createRouter so it runs after the router's own restoration.
+  router.subscribe('onRendered', ({ pathChanged }) => {
+    if (!pathChanged) return
+    document
+      .querySelector('[data-slot="sidebar-inset"]')
+      ?.scrollTo({ top: 0, left: 0, behavior: 'instant' })
+  })
+
   return router
 }
 
