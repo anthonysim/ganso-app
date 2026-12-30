@@ -14,7 +14,7 @@ import { MoneyInput } from '#/components/ui/money-input'
 import { Label } from '#/components/ui/label'
 import { NativeSelect } from '#/components/register/native-select'
 import { todayString } from '#/lib/date'
-import { formatMoneyField, parseMoneyInput } from '#/lib/money'
+import { formatMoneyField, parseMoneyExpression } from '#/lib/money'
 import {
   TARGET_BEHAVIORS,
   TARGET_REPEATS,
@@ -79,7 +79,7 @@ export function TargetDialog({
 
   function save(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault()
-    const milli = parseMoneyInput(amount)
+    const milli = parseMoneyExpression(amount)
     if (milli === null || milli <= 0) {
       setError('Enter an amount above zero, like 200.00')
       return
@@ -154,6 +154,7 @@ export function TargetDialog({
             <Label htmlFor="target-amount">Amount</Label>
             <MoneyInput
               id="target-amount"
+              expressions
               placeholder="0.00"
               autoFocus
               value={amount}
